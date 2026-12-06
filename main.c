@@ -1,4 +1,4 @@
-﻿/* 鐜舰闃熷垪婕旂ず锛氳鐩栨弧銆佺┖銆佸崟鍏冪礌銆佸閲?0銆佺粫鍥烇紝骞舵墦鍗版瘡姝ョ姸鎬併€?*/
+/* 环形队列演示：覆盖满、空、单元素、容量 0、绕回，并打印每步状态。*/
 #include <inttypes.h>
 #include <stdio.h>
 
@@ -20,43 +20,48 @@ int main(void)
     ring_queue q;
     int32_t v;
     size_t i;
-    int step = 0;
+    int32_t step = 0;
 
-    /* 1) 瀹归噺 0锛氬悎娉曠┖闃熷垪锛宲ush 鎭掑け璐?*/
+    /* 1) 容量 0：合法空队列，push 恒失败 */
     ring_queue_init(&q, zero_buf, 0);
-    printf("[%d] cap0 push=%d empty=%d full=%d\n", ++step,
+    printf("[%" PRId32 "] cap0 push=%d empty=%d full=%d\n", ++step,
            (int)ring_queue_push(&q, 1), (int)ring_queue_is_empty(&q),
            (int)ring_queue_is_full(&q));
 
-    /* 2) 鍗曞厓绱狅細push 1 涓紝peek 鐪嬪埌瀹冿紝pop 鍙栬蛋鍚庝负绌?*/
+    /* 2) 单元素：push 1 个，peek 看到它，pop 取走后为空 */
     ring_queue_init(&q, buf, CAP);
-    printf("[%d] push=%d\n", ++step, (int)ring_queue_push(&q, 10));
+    printf("[%" PRId32 "] push=%d\n", ++step, (int)ring_queue_push(&q, 10));
     show(&q, "  single");
-    printf("[%d] peek=%d\n", ++step, (int)ring_queue_peek(&q, &v)); printf("  peek v=%d\n", v);
-    printf("[%d] pop=%d\n", ++step, (int)ring_queue_pop(&q, &v)); printf("  pop v=%d\n", v);
+    printf("[%" PRId32 "] peek=%d\n", ++step, (int)ring_queue_peek(&q, &v));
+    printf("  peek v=%" PRId32 "\n", v);
+    printf("[%" PRId32 "] pop=%d\n", ++step, (int)ring_queue_pop(&q, &v));
+    printf("  pop v=%" PRId32 "\n", v);
     show(&q, "  drained");
 
-    /* 3) 绌洪槦鍒楀嚭闃燂細杩斿洖 false锛岃緭鍑哄€肩疆 0 */
-    printf("[%d] pop_empty=%d\n", ++step, (int)ring_queue_pop(&q, &v)); printf("  v=%d\n", v);
+    /* 3) 空队列出队：返回 false，输出值置 0 */
+    printf("[%" PRId32 "] pop_empty=%d\n", ++step, (int)ring_queue_pop(&q, &v));
+    printf("  v=%" PRId32 "\n", v);
 
-    /* 4) 瑁呮弧锛氬墠 CAP 娆℃垚鍔燂紝鍐?push 澶辫触涓旀棫鏁版嵁涓嶈瑕嗙洊 */
+    /* 4) 装满：前 CAP 次成功，再 push 失败且旧数据不被覆盖 */
     ring_queue_init(&q, buf, CAP);
     for (i = 0; i < CAP; i++) {
         printf("  push %zu=%d\n", i + 1, (int)ring_queue_push(&q, (int32_t)(i + 1)));
     }
     show(&q, "  full");
-    printf("[%d] push_full=%d buf[0]=%d\n", ++step,
+    printf("[%" PRId32 "] push_full=%d buf[0]=%" PRId32 "\n", ++step,
            (int)ring_queue_push(&q, 99), buf[0]);
 
-    /* 5) 缁曞洖锛氬嚭闃?2 涓悗鍏ラ槦 2 涓紝鍐欐寚閽堝洖缁曪紝鍑洪槦椤哄簭淇濇寔鍏堣繘鍏堝嚭 */
+    /* 5) 绕回：出队 2 个后入队 2 个，写指针回绕，出队顺序保持先进先出 */
     for (i = 0; i < 2; i++) {
-        printf("  pop=%d\n", (int)ring_queue_pop(&q, &v)); printf("  v=%d\n", v);
+        printf("  pop=%d\n", (int)ring_queue_pop(&q, &v));
+        printf("  v=%" PRId32 "\n", v);
     }
-    printf("  push5=%d\n", (int)ring_queue_push(&q, 5)); printf("  push6=%d\n", (int)ring_queue_push(&q, 6));
+    printf("  push5=%d\n", (int)ring_queue_push(&q, 5));
+    printf("  push6=%d\n", (int)ring_queue_push(&q, 6));
     show(&q, "  after wrap");
-    printf("[%d] drain order:\n", ++step);
+    printf("[%" PRId32 "] drain order:\n", ++step);
     while (ring_queue_pop(&q, &v)) {
-        printf("  %d\n", v);
+        printf("  %" PRId32 "\n", v);
     }
     show(&q, "  end");
     return 0;
