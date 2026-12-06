@@ -27,8 +27,8 @@
 ### 编译与运行
 
 ```
-clang -std=c11 -Wall -Wextra -Wpedantic -o ring_queue.exe ring_queue.c main.c
+gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -o ring_queue.exe ring_queue.c main.c
 ./ring_queue.exe
 ```
 
-零警告，退出码 0；演示输出依次验证容量 0、单元素、空队列出队、装满后拒绝写入、绕回后仍先进先出。
+本机验证使用 MinGW-w64 GCC 16.2.0（`gcc --version`），编译参数与 CI 完全一致（`-std=c11 -Wall -Wextra -Wpedantic -Werror`）。要求零警告（`-Werror` 会把任何警告变成错误），退出码 0；演示输出依次验证容量 0、单元素、空队列出队、装满后拒绝写入、绕回后仍先进先出。
